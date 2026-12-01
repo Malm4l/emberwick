@@ -14,8 +14,10 @@ node serve.ts --port 8181      # then open http://127.0.0.1:8181/
 ```
 
 WASD or arrows to move, mouse to aim, hold the left button to gather, click a threat to strike it.
-`1`-`5` pick a hotbar slot, `3` or `E` eats berries, `4`/`5` choose a build and left click (or `R`)
-places it on the grid. The day/night dial turns on its own; a campfire is what makes night survivable.
+`1`-`6` pick a hotbar slot, `3` or `E` eats berries, `4`-`6` choose a build (wall, campfire or
+arrow turret) and left click (or `R`) places it on the grid. Walls hold the pack back: a threat
+in their way chews through the wall before it can reach you. The day/night dial turns on its own;
+a campfire is what makes night survivable.
 
 ## Layout
 

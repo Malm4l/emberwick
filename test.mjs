@@ -83,6 +83,17 @@ const run = (world, seconds, input = {}) => {
   assert.ok(w.player.hp > 0, 'the survivor comes back and the world keeps running');
 }
 
+// --- walls work: a wolf blocked by a wall chews the wall instead of walking through it
+{
+  const w = new World(11);
+  const wall = w.builds.find((b) => b.type === 'wall');
+  w.enemies = [];
+  w.spawnEnemy('wolf', wall.x + 20, wall.y);
+  const hp = wall.hp;
+  run(w, 3);
+  assert.ok(wall.hp < hp, 'a wolf in a wall’s way damages the wall');
+}
+
 // --- determinism: two runs of the same seed are the same run
 {
   const a = new World(5);
