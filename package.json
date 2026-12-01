@@ -1,0 +1,14 @@
+{
+  "name": "emberwick",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Emberwick: a top-down survival game that runs offline in a desktop browser.",
+  "license": "MIT",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "start": "node main.ts",
+    "serve": "node serve.ts --port 8181",
+    "test": "node test.mjs"
+  }
+}

@@ -1,0 +1,6 @@
+# working files: the stills are rendered into screenshots/, the builds are not part of the entry
+shots/
+out/
+outA/
+outB/
+*.log
