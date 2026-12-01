@@ -6,17 +6,17 @@ export const DAY_SECONDS = 240;
 
 /** Ground and prop colours. Warm light over a cold forest floor: silhouettes stay readable. */
 export const COL = {
-  soil: '#2a3823',
-  soilLight: '#35472b',
-  soilDark: '#1f2a1a',
-  patch: '#38492c',
-  dirt: '#463522',
-  dirtLight: '#5a452d',
+  soil: '#31432a',
+  soilLight: '#405733',
+  soilDark: '#243019',
+  patch: '#445a35',
+  dirt: '#4d3a25',
+  dirtLight: '#634c31',
   trunk: '#4a3222',
   trunkDark: '#33210f',
-  leaf: '#2c5334',
-  leafLight: '#457c4b',
-  leafDark: '#1b3a24',
+  leaf: '#366b40',
+  leafLight: '#57a05e',
+  leafDark: '#22492c',
   rock: '#69707a',
   rockLight: '#8d949e',
   rockDark: '#3f454d',
@@ -43,12 +43,13 @@ export const COL = {
   lavaDark: '#2f6b1e',
 };
 
-/** The four phases of a day, by the fraction of the cycle they own. */
+/** The four phases of a day, by the fraction of the cycle they own. Day is bright, night is dark:
+ *  a still frame has to say which one it is without reading the dial. */
 export const PHASES = [
-  { key: 'DAWN', from: 0, to: 0.14, darkness: 0.18, tint: 'rgba(58,78,116,1)', sun: '#ffd9a0' },
-  { key: 'DAY', from: 0.14, to: 0.52, darkness: 0.03, tint: 'rgba(255,238,190,1)', sun: '#fff2c8' },
-  { key: 'DUSK', from: 0.52, to: 0.74, darkness: 0.28, tint: 'rgba(58,26,52,1)', sun: '#ff9d55' },
-  { key: 'NIGHT', from: 0.74, to: 1, darkness: 0.52, tint: 'rgba(10,22,44,1)', sun: '#93b9ff' },
+  { key: 'DAWN', from: 0, to: 0.14, darkness: 0.04, tint: 'rgba(255,186,150,1)', sun: '#ffd9a0' },
+  { key: 'DAY', from: 0.14, to: 0.52, darkness: 0, tint: 'rgba(255,250,228,1)', sun: '#fff2c8' },
+  { key: 'DUSK', from: 0.52, to: 0.74, darkness: 0.34, tint: 'rgba(74,26,54,1)', sun: '#ff9d55' },
+  { key: 'NIGHT', from: 0.74, to: 1, darkness: 0.78, tint: 'rgba(6,10,24,1)', sun: '#93b9ff' },
 ];
 
 export function phaseAt(clock) {

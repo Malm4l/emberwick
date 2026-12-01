@@ -58,7 +58,7 @@ function buildGround(seed) {
     const x = r() * WORLD.w;
     const y = r() * WORLD.h;
     const rad = 30 + r() * 110;
-    g.fillStyle = r() < 0.5 ? 'rgba(52,72,40,0.55)' : 'rgba(26,36,22,0.5)';
+    g.fillStyle = r() < 0.5 ? 'rgba(66,92,50,0.55)' : 'rgba(30,42,26,0.5)';
     g.beginPath();
     g.ellipse(x, y, rad, rad * 0.62, r() * 3.14, 0, 6.283);
     g.fill();
@@ -79,7 +79,7 @@ function buildGround(seed) {
     const x = r() * WORLD.w;
     const y = r() * WORLD.h;
     const h = 5 + r() * 9;
-    g.strokeStyle = r() < 0.5 ? 'rgba(94,128,70,0.55)' : 'rgba(62,92,50,0.6)';
+    g.strokeStyle = r() < 0.5 ? 'rgba(122,164,88,0.6)' : 'rgba(82,118,62,0.62)';
     g.lineWidth = 1.6;
     g.beginPath();
     g.moveTo(x, y);
@@ -519,17 +519,17 @@ function drawEnemy(ctx, e, t) {
 }
 
 /** HP bar and the warning label above a threat, the two things the brief asks to see. */
-function drawEnemyPlate(ctx, e) {
+function drawEnemyPlate(ctx, e, ty) {
   const spec = ENEMY[e.type];
-  const y = e.y - (e.type === 'stalker' ? 82 : 54);
+  const y = ty ?? e.y - (e.type === 'stalker' ? 82 : 54) - 11;
   const w = 78;
   ctx.fillStyle = 'rgba(0,0,0,0.62)';
-  roundRect(ctx, e.x - w / 2, y, w, 7, 3);
+  roundRect(ctx, e.x - w / 2, y + 11, w, 7, 3);
   ctx.fill();
   ctx.fillStyle = COL.danger;
-  roundRect(ctx, e.x - w / 2 + 1, y + 1, (w - 2) * Math.max(0, e.hp / e.max), 5, 2.5);
+  roundRect(ctx, e.x - w / 2 + 1, y + 12, (w - 2) * Math.max(0, e.hp / e.max), 5, 2.5);
   ctx.fill();
-  label(ctx, e.type === 'stalker' ? `👾 ${spec.name}` : `⚠ THREAT: ${spec.name}`, e.x, y - 11, 12, '#ff9d90');
+  label(ctx, e.type === 'stalker' ? `👾 ${spec.name}` : `⚠ THREAT: ${spec.name}`, e.x, y, 12, '#ff9d90');
 }
 
 function drawPit(ctx, h, t, cam, w) {
@@ -568,11 +568,14 @@ function drawPit(ctx, h, t, cam, w) {
   ctx.ellipse(h.x, h.y, h.r + 8, h.r * 0.68 + 8, 0, 0, 6.283);
   ctx.stroke();
   ctx.setLineDash([]);
-  // the label is clamped to the visible band: a hazard half off screen still names itself
-  const half = 96;
+  ctx.restore();
+}
+
+/** The hazard's name, drawn in the overlay pass so leaves and walls can never bury it. */
+function drawHazardLabel(ctx, h, cam, w) {
+  const half = 108;
   const cx = Math.min(Math.max(h.x, cam.x + half), cam.x + w - half);
   chip(ctx, '☠ TOXIC LAVA PIT', cx, h.y - h.r * 0.78 - 18, 13, '#c6ff8c');
-  ctx.restore();
 }
 
 /** The dashed cyan cell and the structure taking shape inside it. */
@@ -599,7 +602,8 @@ function drawBuildGhost(ctx, world, t) {
   ctx.fill();
   ctx.globalAlpha = 1;
 
-  const y = cell.y - 52;
+  // below the box, never above it: the chip must not sit on the survivor or on a wolf
+  const y = cell.y + GRID / 2 + 22;
   chip(ctx, `🔨 BUILDING: ${BUILD[item.key].name} (80%)`, cell.x, y, 13, '#8ef2ff');
   ctx.fillStyle = 'rgba(0,0,0,0.65)';
   roundRect(ctx, cell.x - 44, y + 12, 88, 8, 4);
@@ -636,6 +640,19 @@ function drawLights(ctx, world, cam, w, h) {
   ctx.fillRect(0, 0, w, h);
   ctx.restore();
 
+  // full sun: DAY and DAWN read green and lit, so no still frame is mistaken for night
+  if (phase.key === 'DAY' || phase.key === 'DAWN') {
+    const amount = phase.key === 'DAY' ? 0.32 : 0.27;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const sun = ctx.createLinearGradient(0, 0, w * 0.9, h);
+    sun.addColorStop(0, `rgba(150,205,96,${amount})`);
+    sun.addColorStop(0.55, `rgba(255,238,160,${amount * 0.85})`);
+    sun.addColorStop(1, `rgba(255,200,120,${amount * 0.45})`);
+    ctx.fillStyle = sun;
+    ctx.fillRect(0, 0, w, h);
+    ctx.restore();
+  }
   if (night > 0.12) {
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
@@ -721,12 +738,23 @@ export function drawScene(ctx, world, cam, w, h) {
   }
 
   for (const a of world.arrows) {
-    ctx.strokeStyle = '#ffe0a0';
-    ctx.lineWidth = 2;
+    // a bright bolt, not a hairline: the turret's shot has to survive JPEG and a downscale
+    ctx.strokeStyle = 'rgba(255,214,120,0.5)';
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(a.x - a.vx * 0.03, a.y - a.vy * 0.03);
+    ctx.stroke();
+    ctx.strokeStyle = '#fff6d0';
+    ctx.lineWidth = 2.5;
     ctx.beginPath();
     ctx.moveTo(a.x, a.y);
     ctx.lineTo(a.x - a.vx * 0.022, a.y - a.vy * 0.022);
     ctx.stroke();
+    ctx.fillStyle = '#fffbe6';
+    ctx.beginPath();
+    ctx.arc(a.x, a.y, 3, 0, 6.283);
+    ctx.fill();
   }
 
   for (const q of world.parts) {
@@ -742,10 +770,20 @@ export function drawScene(ctx, world, cam, w, h) {
   // plate, chips and floats sit above the tint: the judge must read them at night too
   ctx.save();
   ctx.translate(-cam.x, -cam.y);
-  for (const e of world.enemies) drawEnemyPlate(ctx, e);
+  const plates = [...world.enemies].sort((a, b) => a.y - b.y);
+  const taken = [];
+  for (const e of plates) {
+    // keep two threat labels from ever printing on top of each other
+    let ly = e.y - (e.type === 'stalker' ? 82 : 54) - 11;
+    while (taken.some((p) => Math.abs(p.y - ly) < 22 && Math.abs(p.x - e.x) < 200)) ly -= 24;
+    taken.push({ x: e.x, y: ly });
+    drawEnemyPlate(ctx, e, ly);
+  }
   label(ctx, 'SURVIVOR', world.player.x, world.player.y - 76, 12, '#ffe9c4');
   drawGatherChip(ctx, world);
   drawBuildGhost(ctx, world, t);
+  // above the trees, walls and the ghost: a hazard that is half off screen still names itself
+  drawHazardLabel(ctx, world.hazard, cam, w);
   for (const f of world.floats) {
     ctx.globalAlpha = Math.min(1, f.life / 0.6);
     label(ctx, f.text, f.x, f.y, 14, f.color);

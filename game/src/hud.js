@@ -68,8 +68,10 @@ function dayDial(ctx, world, w) {
   label(ctx, '☀️', x + 24, y + 22, 20, isNight ? '#6f7a90' : '#ffd166');
   label(ctx, '🌙', x + bw - 24, y + 22, 20, isNight ? '#bcd4ff' : '#6d7590');
 
-  const approaching = phase.key === 'DAY' ? '' : phase.key === 'NIGHT' ? '(NIGHT)' : '(NIGHT APPROACHING)';
-  const words = `DAY ${world.day} - ${phase.key} ${approaching}`.trim();
+  // the phase has to read as a clock, not as a caption: DAWN, DAYLIGHT, DUSK, NIGHT
+  const suffix = { DAWN: '(SUNRISE)', DAY: '(NOON)', DUSK: '(NIGHT APPROACHING)', NIGHT: '(DARKNESS FALLS)' }[phase.key];
+  const name = phase.key === 'DAY' ? 'DAYLIGHT' : phase.key;
+  const words = `DAY ${world.day} - ${name} ${suffix}`;
   label(ctx, words, x + bw / 2, y + 24, 17, '#ffffff');
 
   const ax = x + 48;
@@ -99,7 +101,7 @@ function dayDial(ctx, world, w) {
 
 /** What the camp has standing and what is moving in the dark. */
 function threatBoard(ctx, world, w) {
-  const bw = 250;
+  const bw = 274;
   const x = w - bw - 14;
   const y = 12;
   panel(ctx, x, y, bw, 66);

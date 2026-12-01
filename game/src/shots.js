@@ -2,7 +2,7 @@
 // Each one resets the deterministic world, then places the cast by SCREEN coordinate, so the HUD
 // panels (top-left vitals, top-centre dial, bottom hotbar) never sit on top of the action.
 
-import { CAMP, ENEMY } from './config.js';
+import { BUILD, CAMP, ENEMY } from './config.js';
 
 const SW = 1280;
 const SH = 480;
@@ -11,8 +11,10 @@ const SH = 480;
 const SHOTS = {
   cover: {
     clock: 0.632,
+    stock: { wood: 14, stone: 9, berries: 6 },
+    kills: 1,
     player: { sx: 640, sy: 250, aim: -0.32, hp: 88, hunger: 72, hotbar: 3 },
-    ghost: { sx: 566, sy: 330 },
+    ghost: { sx: 545, sy: 305 },
     hazard: { sx: 1004, sy: 316 },
     nodes: [{ find: 'tree', sx: 742, sy: 214 }],
     enemies: [
@@ -29,9 +31,12 @@ const SHOTS = {
   },
   build: {
     clock: 0.062,
+    stock: { wood: 18, stone: 12, berries: 6 },
+    kills: 1,
     player: { sx: 646, sy: 262, aim: -0.15, hp: 74, hunger: 58, hotbar: 3 },
-    ghost: { sx: 712, sy: 300 },
+    ghost: { sx: 551, sy: 317 },
     hazard: { sx: 1128, sy: 350 },
+    extraBuilds: [['wall', 474, 352]],
     nodes: [{ find: 'rock', sx: 528, sy: 206 }],
     enemies: [
       ['wolf', 964, 250],
@@ -46,13 +51,16 @@ const SHOTS = {
   },
   night: {
     clock: 0.855,
+    stock: { wood: 15, stone: 10, berries: 5 },
+    kills: 2,
     player: { sx: 622, sy: 268, aim: -2.3, hp: 46, hunger: 34, hotbar: 4 },
-    ghost: { sx: 520, sy: 330 },
+    ghost: { sx: 527, sy: 323 },
     hazard: { sx: 1006, sy: 306 },
+    extraBuilds: [['wall', 474, 352], ['campfire', 470, 214]],
     nodes: [],
     enemies: [
       ['stalker', 748, 250],
-      ['wolf', 566, 350],
+      ['wolf', 688, 352],
       ['wolf', 866, 330],
     ],
     arrows: [{ sx: 660, sy: 232, ang: 0.4 }],
@@ -61,10 +69,13 @@ const SHOTS = {
   },
   combat: {
     clock: 0.452,
-    player: { sx: 616, sy: 252, aim: 0.12, hp: 62, hunger: 47, hotbar: 0 },
-    ghost: { sx: 540, sy: 340 },
+    stock: { wood: 20, stone: 14, berries: 8 },
+    kills: 4,
+    player: { sx: 616, sy: 252, aim: 0.12, hp: 62, hunger: 47, hotbar: 3 },
+    ghost: { sx: 521, sy: 307 },
     hazard: { sx: 1086, sy: 330 },
-    nodes: [{ find: 'bush', sx: 500, sy: 196 }],
+    extraBuilds: [['wall', 474, 352]],
+    nodes: [{ find: 'bush', sx: 704, sy: 356 }],
     enemies: [
       ['wolf', 742, 240],
       ['wolf', 796, 308],
@@ -75,10 +86,10 @@ const SHOTS = {
       { sx: 690, sy: 214, ang: 0.1 },
       { sx: 726, sy: 224, ang: 0.12 },
     ],
-    gather: null,
+    gather: { sx: 704, sy: 356, progress: 0.55 },
     floats: [
       ['-7 HP', 596, 214, '#ff7a6a'],
-      ['+1 BERRY', 500, 150, '#ffe6a8'],
+      ['+1 BERRY', 704, 286, '#ffe6a8'],
     ],
   },
 };
@@ -105,6 +116,14 @@ export function stageShot(name, world) {
   p.swing = 0.14;
   p.dead = 0;
   world.hotbar = shot.player.hotbar;
+
+  // Each still carries its own progression, so four screenshots never show the same numbers.
+  world.stock = { ...world.stock, ...(shot.stock ?? {}) };
+  world.totals.kills = shot.kills ?? 0;
+  for (const [type, sx, sy] of shot.extraBuilds ?? []) {
+    const pos = toWorld(sx, sy);
+    world.builds.push({ type, x: pos.x, y: pos.y, hp: BUILD[type].hp, max: BUILD[type].hp, ang: 0, cooldown: 0, flash: 0, born: 1 });
+  }
 
   // A named prop is moved next to the player so the gathering chip has room under the dial.
   for (const spec of shot.nodes) {
