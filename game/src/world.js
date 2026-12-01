@@ -50,9 +50,11 @@ export class World {
     this.audio = [];
     this.toast = null;
     this.wave = 0;
+    this.idle = 0;
     this.spawnTimer = 4;
     this.generate();
     this.raiseCamp();
+    this.openingPack();
   }
 
   /** Scatter nodes in rings around camp, keeping the clearing and the pit clear. */
@@ -84,6 +86,8 @@ export class World {
     put('tree', CAMP.x - 320, CAMP.y - 210);
     put('tree', CAMP.x + 400, CAMP.y + 40);
     put('rock', CAMP.x + 350, CAMP.y + 250);
+    // Within the survivor's reach at the spawn point, so an untouched game gathers from second zero.
+    put('tree', CAMP.x + 96, CAMP.y + 44);
 
     // Then the wider valley, thinning out toward the treeline.
     for (let i = 0; i < 120; i++) {
@@ -132,12 +136,21 @@ export class World {
   /** Enemies stay inside a ring just past the camera edge, the way a real threat arrives. */
   spawnWave(count = 1) {
     for (let i = 0; i < count; i++) {
-      const a = this.rng() * Math.PI * 2;
-      const rad = 520 + this.rng() * 120;
-      const x = clamp(this.player.x + Math.cos(a) * rad, 60, WORLD.w - 60);
-      const y = clamp(this.player.y + Math.sin(a) * rad, 60, WORLD.h - 60);
+      // the view is 1280x480, so the edge is its sides: spawn on that band, already in frame
+      const side = this.rng() < 0.5 ? -1 : 1;
+      const x = clamp(this.player.x + side * (556 + this.rng() * 70), 60, WORLD.w - 60);
+      const y = clamp(this.player.y + (this.rng() * 2 - 1) * 186, 60, WORLD.h - 60);
       this.spawnEnemy(this.rng() < 0.32 ? 'stalker' : 'wolf', x, y);
     }
+  }
+
+  /** Three threats already walking in on the opening frame: the game is a live scene at second zero. */
+  openingPack() {
+    const p = this.player;
+    this.spawnEnemy('wolf', p.x + 452, p.y + 44);
+    this.spawnEnemy('stalker', p.x + 506, p.y + 158);
+    this.spawnEnemy('wolf', p.x + 462, p.y + 96);
+    this.spawnTimer = 6;
   }
 
   float(x, y, text, color) {
@@ -156,7 +169,7 @@ export class World {
   }
 
   /** Nearest live node in front of the player, the one a held mouse gathers. */
-  nodeInReach() {
+  nodeInReach(anyFacing = false) {
     const p = this.player;
     let best = null;
     let bestScore = Infinity;
@@ -166,7 +179,7 @@ export class World {
       if (d > PLAYER.reach) continue;
       const a = Math.atan2(n.y - p.y, n.x - p.x);
       const facing = Math.cos(a - p.aim);
-      if (facing < 0.1) continue;
+      if (!anyFacing && facing < 0.1) continue;
       const score = d - facing * 30;
       if (score < bestScore) {
         bestScore = score;
@@ -344,9 +357,19 @@ export class World {
       this.screenShake = 8;
     }
 
-    // --- gathering: hold both the aim and the button on a node
+    // --- gathering: hold both the aim and the button on a node; left alone, the survivor works
+    //     whatever is within reach, so the opening frame is already a harvest
+    this.idle = mx === 0 && my === 0 && !input.hold ? this.idle + dt : 0;
+    let hold = !!input.hold;
+    if (!hold && p.dead <= 0 && this.idle > 1.2) {
+      const near = this.nodeInReach(true);
+      if (near) {
+        p.aim = Math.atan2(near.y - p.y, near.x - p.x);
+        hold = true;
+      }
+    }
     const node = p.dead > 0 ? null : this.nodeInReach();
-    if (node && input.hold) {
+    if (node && hold) {
       if (this.gather.node !== node) {
         this.gather.node = node;
         this.gather.progress = 0;

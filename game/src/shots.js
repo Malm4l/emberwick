@@ -14,16 +14,16 @@ const SHOTS = {
     player: { sx: 640, sy: 250, aim: -0.32, hp: 88, hunger: 72, hotbar: 3 },
     ghost: { sx: 566, sy: 330 },
     hazard: { sx: 1004, sy: 316 },
-    nodes: [{ find: 'tree', sx: 712, sy: 224 }],
+    nodes: [{ find: 'tree', sx: 742, sy: 214 }],
     enemies: [
       ['wolf', 862, 232],
       ['wolf', 906, 310],
       ['stalker', 968, 268],
     ],
     arrows: [{ sx: 700, sy: 208, ang: 0.16 }],
-    gather: { sx: 712, sy: 224, progress: 0.63 },
+    gather: { sx: 742, sy: 214, progress: 0.63 },
     floats: [
-      ['+1 WOOD', 712, 158, '#ffe6a8'],
+      ['+1 WOOD', 742, 148, '#ffe6a8'],
       ['-7 HP', 604, 228, '#ff7a6a'],
     ],
   },
@@ -113,6 +113,15 @@ export function stageShot(name, world) {
     const pos = toWorld(spec.sx, spec.sy);
     node.x = pos.x;
     node.y = pos.y;
+  }
+
+  // The tree placed within reach of the spawn point would double up on the posed grove.
+  const spawnTree = world.resources.find(
+    (n) => n.type === 'tree' && Math.hypot(n.x - (CAMP.x + 96), n.y - (CAMP.y + 44)) < 3,
+  );
+  if (spawnTree) {
+    spawnTree.x = 40;
+    spawnTree.y = 40;
   }
 
   if (shot.ghost) {
