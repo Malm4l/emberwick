@@ -64,9 +64,17 @@ export function play(name) {
 
 /** Called once per frame with the world's queued sounds. */
 export function drain(world) {
-  if (!world.audio || world.audio.length === 0) return;
-  for (const name of world.audio) play(name);
-  world.audio.length = 0;
+  const queue = world.audio;
+  if (!queue || queue.length === 0) return;
+  // one voice per sound per frame: five hits landing together used to sum into a single click
+  const seen = new Set();
+  for (const name of queue) {
+    if (seen.has(name)) continue;
+    seen.add(name);
+    play(name);
+    if (seen.size === 3) break;
+  }
+  queue.length = 0;
 }
 
 export function unlock() {

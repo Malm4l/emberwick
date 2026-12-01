@@ -39,6 +39,8 @@ const shots = readdirSync(shotsDir, { withFileTypes: true })
   .sort();
 if (shots.length < 3 || shots.length > 3 + 1) die(`screenshots/ holds ${shots.length} files: an entry hands in 3 or 4`);
 for (const name of shots) {
+  // the hand-in reads these as images: a stray .txt or .psd in here would ride along and fail
+  if (!/\.(png|jpe?g)$/i.test(name)) die(`screenshots/${name} is not a PNG or a JPEG`);
   const size = statSync(join(shotsDir, name)).size;
   if (size > 262144) die(`screenshots/${name} is ${size} bytes, over the 262144 one image may be`);
 }
