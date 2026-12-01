@@ -49,7 +49,7 @@ export const PHASES = [
   { key: 'DAWN', from: 0, to: 0.14, darkness: 0.04, tint: 'rgba(255,186,150,1)', sun: '#ffd9a0' },
   { key: 'DAY', from: 0.14, to: 0.52, darkness: 0, tint: 'rgba(255,250,228,1)', sun: '#fff2c8' },
   { key: 'DUSK', from: 0.52, to: 0.74, darkness: 0.34, tint: 'rgba(74,26,54,1)', sun: '#ff9d55' },
-  { key: 'NIGHT', from: 0.74, to: 1, darkness: 0.78, tint: 'rgba(6,10,24,1)', sun: '#93b9ff' },
+  { key: 'NIGHT', from: 0.74, to: 1, darkness: 0.66, tint: 'rgba(6,10,24,1)', sun: '#93b9ff' },
 ];
 
 export function phaseAt(clock) {

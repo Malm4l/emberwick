@@ -656,10 +656,10 @@ function drawLights(ctx, world, cam, w, h) {
   if (night > 0.12) {
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
-    // moon fill: just enough blue lift that a wolf is a silhouette, not a hole in the frame
-    if (night > 0.3) {
+    // moon fill: enough blue lift that a wolf is a silhouette, not a hole in the frame
+    if (night > 0.2) {
       const moon = ctx.createLinearGradient(0, 0, w * 0.4, h);
-      moon.addColorStop(0, `rgba(120,152,220,${0.16 * night})`);
+      moon.addColorStop(0, `rgba(120,152,220,${0.24 * night})`);
       moon.addColorStop(1, 'rgba(90,120,190,0)');
       ctx.fillStyle = moon;
       ctx.fillRect(0, 0, w, h);
@@ -669,24 +669,25 @@ function drawLights(ctx, world, cam, w, h) {
       const x = f.x - cam.x;
       const y = f.y - cam.y - 14;
       const pulse = 0.9 + Math.sin(world.time * 7 + f.ang) * 0.08;
-      const g = ctx.createRadialGradient(x, y, 6, x, y, 268 * pulse);
-      g.addColorStop(0, `rgba(255,206,130,${0.6 * night + 0.3})`);
-      g.addColorStop(0.42, `rgba(255,150,70,${0.26 * night + 0.1})`);
+      // warm, never white: the fire lights the camp, it does not burn the frame out
+      const g = ctx.createRadialGradient(x, y, 6, x, y, 216 * pulse);
+      g.addColorStop(0, `rgba(255,196,118,${0.28 + 0.24 * night})`);
+      g.addColorStop(0.45, `rgba(255,146,64,${0.08 + 0.09 * night})`);
       g.addColorStop(1, 'rgba(255,120,40,0)');
       ctx.fillStyle = g;
       ctx.beginPath();
-      ctx.arc(x, y, 268 * pulse, 0, 6.283);
+      ctx.arc(x, y, 216 * pulse, 0, 6.283);
       ctx.fill();
     }
     // the survivor's own lamp
     const px = world.player.x - cam.x;
     const py = world.player.y - cam.y - 28;
-    const g = ctx.createRadialGradient(px, py, 8, px, py, 150);
-    g.addColorStop(0, `rgba(255,214,150,${0.22 * night + 0.1})`);
+    const g = ctx.createRadialGradient(px, py, 8, px, py, 140);
+    g.addColorStop(0, `rgba(255,214,150,${0.08 + 0.1 * night})`);
     g.addColorStop(1, 'rgba(255,190,120,0)');
     ctx.fillStyle = g;
     ctx.beginPath();
-    ctx.arc(px, py, 150, 0, 6.283);
+    ctx.arc(px, py, 140, 0, 6.283);
     ctx.fill();
     ctx.restore();
   }

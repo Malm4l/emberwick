@@ -56,7 +56,7 @@ const SHOTS = {
     player: { sx: 622, sy: 268, aim: -2.3, hp: 46, hunger: 34, hotbar: 4 },
     ghost: { sx: 527, sy: 323 },
     hazard: { sx: 1006, sy: 306 },
-    extraBuilds: [['wall', 474, 352], ['campfire', 470, 214]],
+    extraBuilds: [['wall', 474, 352], ['campfire', 392, 300]],
     nodes: [],
     enemies: [
       ['stalker', 748, 250],
