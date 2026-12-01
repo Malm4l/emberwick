@@ -98,7 +98,7 @@ function onKey(e, down) {
   if (!down) return;
 
   const n = Number(k);
-  if (n >= 1 && n <= 5) {
+  if (n >= 1 && n <= 6) {
     world.hotbar = n - 1;
     const item = world.hotbarItem;
     if (item && item.kind === 'eat') {

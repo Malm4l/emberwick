@@ -339,6 +339,27 @@ export class World {
       p.hurt = Math.max(0, p.hurt - dt);
     }
 
+    // --- solid things push back: the survivor cannot walk through a live node or a build
+    if (p.dead <= 0) {
+      for (const n of this.resources) {
+        if (n.dead > 0) continue;
+        const dd = dist(p.x, p.y, n.x, n.y);
+        if (dd > 0 && dd < 19) {
+          p.x += ((p.x - n.x) / dd) * (19 - dd);
+          p.y += ((p.y - n.y) / dd) * (19 - dd);
+        }
+      }
+      for (const b of this.builds) {
+        const dd = dist(p.x, p.y, b.x, b.y);
+        if (dd > 0 && dd < 25) {
+          p.x += ((p.x - b.x) / dd) * (25 - dd);
+          p.y += ((p.y - b.y) / dd) * (25 - dd);
+        }
+      }
+      p.x = clamp(p.x, 40, WORLD.w - 40);
+      p.y = clamp(p.y, 40, WORLD.h - 40);
+    }
+
     // --- hunger, and what it costs when it empties
     p.hunger = Math.max(0, p.hunger - PLAYER.hungerDrain * dt);
     if (p.hunger <= 0) p.hp -= PLAYER.starveDamage * dt;
@@ -442,6 +463,33 @@ export class World {
       e.atk = Math.max(0, e.atk - dt);
       const d = dist(e.x, e.y, p.x, p.y) || 1;
       if (p.dead > 0) continue;
+      // A build in the way is chewed through first: walls hold the pack off the survivor
+      // until their hp runs out, instead of the pack walking straight through them.
+      let blocker = null;
+      let blockerDist = 36;
+      for (const b of this.builds) {
+        const db = dist(e.x, e.y, b.x, b.y);
+        if (db < blockerDist) {
+          blockerDist = db;
+          blocker = b;
+        }
+      }
+      if (blocker) {
+        if (e.atk <= 0) {
+          e.atk = spec.cooldown;
+          blocker.hp -= spec.damage;
+          blocker.flash = 0.25;
+          this.audio.push('hit');
+          this.float(blocker.x, blocker.y - 46, `-${spec.damage}`, '#ffb2a6');
+          this.burst(blocker.x, blocker.y - 10, '#c8a06a', 6, 50, 2.4);
+          if (blocker.hp <= 0) {
+            this.builds = this.builds.filter((x) => x !== blocker);
+            this.float(blocker.x, blocker.y - 56, 'DESTROYED', '#ff7a6a');
+            this.burst(blocker.x, blocker.y, '#8a5f36', 14, 90, 3);
+          }
+        }
+        continue;
+      }
       if (d > spec.reach) {
         const nx = (p.x - e.x) / d;
         const ny = (p.y - e.y) / d;

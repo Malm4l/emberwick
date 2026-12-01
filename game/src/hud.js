@@ -154,7 +154,7 @@ function hotbar(ctx, world, w, h) {
 function hint(ctx, world, w, h) {
   const y = h - 98;
   label(ctx, 'WASD MOVE · MOUSE AIM · LMB GATHER / STRIKE', 16, y, 12, 'rgba(220,232,245,0.7)', 'left');
-  label(ctx, '1-5 HOTBAR · 3 EAT · 4/5 BUILD · R PLACE', 16, y + 18, 12, 'rgba(220,232,245,0.55)', 'left');
+  label(ctx, '1-6 HOTBAR · 3 EAT · 4-6 BUILD · R PLACE', 16, y + 18, 12, 'rgba(220,232,245,0.55)', 'left');
 }
 
 function toast(ctx, world, w, h) {

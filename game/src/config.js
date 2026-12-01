@@ -90,6 +90,7 @@ export const HOTBAR = [
   { slot: 3, key: 'berries', icon: '🍒', name: 'Berries', kind: 'eat' },
   { slot: 4, key: 'wall', icon: '🧱', name: 'Build Wall', kind: 'build' },
   { slot: 5, key: 'campfire', icon: '🔥', name: 'Build Campfire', kind: 'build' },
+  { slot: 6, key: 'turret', icon: '🏹', name: 'Build Turret', kind: 'build' },
 ];
 
 /** How much a harvest yields, and how many chops each node takes. */

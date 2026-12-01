@@ -575,7 +575,7 @@ function drawPit(ctx, h, t, cam, w) {
 function drawHazardLabel(ctx, h, cam, w) {
   const half = 108;
   const cx = Math.min(Math.max(h.x, cam.x + half), cam.x + w - half);
-  chip(ctx, '☠ TOXIC LAVA PIT', cx, h.y - h.r * 0.78 - 18, 13, '#c6ff8c');
+  chip(ctx, '☠ TOXIC PIT', cx, h.y - h.r * 0.78 - 18, 13, '#c6ff8c');
 }
 
 /** The dashed cyan cell and the structure taking shape inside it. */
@@ -602,15 +602,10 @@ function drawBuildGhost(ctx, world, t) {
   ctx.fill();
   ctx.globalAlpha = 1;
 
-  // below the box, never above it: the chip must not sit on the survivor or on a wolf
+  // below the box, never above it: the chip must not sit on the survivor or on a wolf.
+  // It names the build and its real cost from BUILD — no invented progress percentage.
   const y = cell.y + GRID / 2 + 22;
-  chip(ctx, `🔨 BUILDING: ${BUILD[item.key].name} (80%)`, cell.x, y, 13, '#8ef2ff');
-  ctx.fillStyle = 'rgba(0,0,0,0.65)';
-  roundRect(ctx, cell.x - 44, y + 12, 88, 8, 4);
-  ctx.fill();
-  ctx.fillStyle = '#3fe0ff';
-  roundRect(ctx, cell.x - 43, y + 13, 86 * 0.8, 6, 3);
-  ctx.fill();
+  chip(ctx, `🔨 BUILD: ${BUILD[item.key].name} — 🪵${BUILD[item.key].wood} 🪨${BUILD[item.key].stone}`, cell.x, y, 13, '#8ef2ff');
   ctx.restore();
 }
 
